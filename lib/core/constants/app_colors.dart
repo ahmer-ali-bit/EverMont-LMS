@@ -4,7 +4,7 @@ class AppColors {
   // Primary
   static const Color primary900 = Color(0xFF0A0E24);
   static const Color primary800 = Color(0xFF141A3A);
-  static const Color primary700 = Color(0xFF1E2749);
+  static const Color primary700 = Color(0xFF1E2749); // Main Figma Theme Blue
   static const Color primary600 = Color(0xFF2D3A5F);
   static const Color primary500 = Color(0xFF4A6B9C);
   static const Color primary400 = Color(0xFF6B88B5);
@@ -19,6 +19,8 @@ class AppColors {
   static const Color coral = Color(0xFFD97757);
   static const Color success = Color(0xFF2E8B57);
   static const Color error = Color(0xFFB84242);
+  static const Color warning =
+      Color(0xFFFFA500); // Added for In-Progress/Pending status
 
   // Neutrals & Text
   static const Color background = Color(0xFFF7F8FB);
@@ -28,4 +30,16 @@ class AppColors {
   static const Color textSecondary = Color(0xFF4A5578);
   static const Color textTertiary = Color(0xFF8A95B2);
   static const Color textInverse = Color(0xFFFFFFFF);
+
+  // =========================================================
+  // 🟢 NEW ALIASES ADDED FOR MODULE 02 (UI COMPONENTS)
+  // =========================================================
+
+  // Maps to your brand's main deep blue used in Buttons, Tabs & AppBars
+  static const Color primary = primary700;
+
+  // Typography mapping matching Figma's exact text hierarchy
+  static const Color textDark = textPrimary; // For Headings & Titles
+  static const Color textMedium = textSecondary; // For Subtitles & Descriptions
+  static const Color textLight = textTertiary; // For Dates, Meta info & Hints
 }

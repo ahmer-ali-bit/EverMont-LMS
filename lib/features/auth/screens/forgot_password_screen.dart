@@ -1,5 +1,6 @@
 /// forgot_password_screen.dart - Request password reset code
 /// Feature: Auth
+library;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

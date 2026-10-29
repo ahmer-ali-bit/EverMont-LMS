@@ -1,3 +1,7 @@
+/// onboarding_screen.dart - Responsive PageView Onboarding
+/// Feature: Auth
+library;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
@@ -38,14 +42,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   ];
 
   @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-                maxWidth: context.isDesktop ? context.wp(40) : double.infinity),
+            constraints: const BoxConstraints(maxWidth: 480),
             child: Column(
               children: [
                 Expanded(
@@ -61,15 +70,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.asset(_pages[index]['image']!,
-                                height: context.hp(35)),
-                            SizedBox(height: context.hp(5)),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxHeight: 280),
+                              child: Image.asset(
+                                _pages[index]['image']!,
+                                height: context.hp(32),
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                            SizedBox(height: context.hp(4)),
                             Text(
                               _pages[index]['title']!,
                               style: AppTextStyles.h1(context),
                               textAlign: TextAlign.center,
                             ),
-                            SizedBox(height: context.hp(2)),
+                            SizedBox(height: context.hp(1.5)),
                             Text(
                               _pages[index]['desc']!,
                               style: AppTextStyles.bodyMedium(context),
@@ -81,11 +96,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     },
                   ),
                 ),
+
+                // Indicators
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
                     _pages.length,
-                    (index) => Container(
+                    (index) => AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       width: _currentPage == index ? 24 : 8,
                       height: 8,
@@ -98,7 +116,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: context.hp(4)),
+                SizedBox(height: context.hp(3)),
+
+                // Buttons
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: context.wp(6)),
                   child: CustomButton(
@@ -108,21 +128,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         context.go('/role-selection');
                       } else {
                         _pageController.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.ease);
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
                       }
                     },
                   ),
                 ),
-                SizedBox(height: context.hp(2)),
+                SizedBox(height: context.hp(1.5)),
                 TextButton(
                   onPressed: () => context.go('/role-selection'),
-                  child: Text('Skip',
-                      style: AppTextStyles.bodyMedium(context,
-                          color: AppColors.primary800,
-                          fontWeight: FontWeight.w600)),
+                  child: Text(
+                    'Skip',
+                    style: AppTextStyles.bodyMedium(
+                      context,
+                      color: AppColors.primary800,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-                SizedBox(height: context.hp(4)),
+                SizedBox(height: context.hp(2)),
               ],
             ),
           ),

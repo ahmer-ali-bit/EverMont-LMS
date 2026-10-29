@@ -1,5 +1,6 @@
-/// register_screen.dart - Create new account form
+/// register_screen.dart - Create account (Figma spacing restored)
 /// Feature: Auth
+library;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -69,57 +70,65 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Gap sizes tweaked so it fits perfectly on standard phones
-    final gap = SizedBox(height: context.hp(1.8));
+    // Pehle jaisi comfortable field spacing
+    final fieldGap = SizedBox(height: context.hp(2).clamp(14.0, 20.0));
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left),
-          onPressed: () => context.pop(),
-        ),
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: context.isDesktop ? context.wp(40) : double.infinity,
+              maxWidth: context.isDesktop ? 460 : double.infinity,
             ),
-            // CustomScrollView + SliverFillRemaining = The Ultimate Fixed Layout
-            child: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                SliverFillRemaining(
-                  hasScrollBody:
-                      false, // Prevents scrolling when keyboard is closed
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Back button
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: context.wp(4).clamp(8.0, 16.0),
+                    top: context.hp(0.5).clamp(4.0, 8.0),
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: const Icon(Iconsax.arrow_left),
+                      onPressed: () => context.pop(),
+                    ),
+                  ),
+                ),
+
+                Expanded(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: context.wp(6)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.wp(6).clamp(20.0, 32.0),
+                    ),
                     child: Form(
                       key: _formKey,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Header Section
-                          Text('Create Your Account',
-                              style: AppTextStyles.h1(context)),
-                          SizedBox(height: context.hp(0.8)),
+                          // Header — pehle jaisi spacing
+                          Text(
+                            'Create Your Account',
+                            style: AppTextStyles.h1(context),
+                          ),
+                          SizedBox(height: context.hp(1).clamp(8.0, 12.0)),
                           Text(
                             'Join Evermont and start your learning journey.',
                             style: AppTextStyles.bodyMedium(context),
                           ),
-                          SizedBox(height: context.hp(3.5)),
 
-                          // Form Fields
+                          SizedBox(height: context.hp(4).clamp(24.0, 36.0)),
+
                           CustomTextField(
                             hintText: 'Full Name',
                             prefixIcon: Iconsax.user,
                             controller: _nameCtrl,
                             validator: (v) => Validators.required(v, 'Name'),
                           ),
-                          gap,
+                          fieldGap,
 
                           CustomTextField(
                             hintText: 'Email',
@@ -128,7 +137,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             keyboardType: TextInputType.emailAddress,
                             validator: Validators.email,
                           ),
-                          gap,
+                          fieldGap,
 
                           CustomTextField(
                             hintText: 'Phone Number',
@@ -138,7 +147,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             validator: (v) =>
                                 Validators.required(v, 'Phone Number'),
                           ),
-                          gap,
+                          fieldGap,
 
                           CustomTextField(
                             hintText: 'Password',
@@ -147,7 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             controller: _passwordCtrl,
                             validator: Validators.password,
                           ),
-                          gap,
+                          fieldGap,
 
                           CustomTextField(
                             hintText: 'Confirm Password',
@@ -155,50 +164,53 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             isPassword: true,
                             controller: _confirmCtrl,
                             validator: (v) => Validators.confirmPassword(
-                                v, _passwordCtrl.text),
+                              v,
+                              _passwordCtrl.text,
+                            ),
                           ),
-                          gap,
 
+                          SizedBox(height: context.hp(2).clamp(14.0, 20.0)),
+
+                          // Terms
                           Row(
                             children: [
                               SizedBox(
-                                height: context.sp(24),
-                                width: context.sp(24),
+                                height: 22,
+                                width: 22,
                                 child: Checkbox(
                                   value: _agreedToTerms,
                                   onChanged: (v) => setState(
-                                      () => _agreedToTerms = v ?? false),
+                                    () => _agreedToTerms = v ?? false,
+                                  ),
                                   activeColor: AppColors.primary800,
                                   materialTapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                 ),
                               ),
-                              SizedBox(width: context.wp(2)),
+                              SizedBox(width: context.wp(2.5).clamp(8.0, 12.0)),
                               Expanded(
                                 child: Text(
                                   'I agree to Terms & Conditions',
-                                  style: AppTextStyles.bodySmall(context,
-                                      color: AppColors.primary500),
+                                  style: AppTextStyles.bodySmall(
+                                    context,
+                                    color: AppColors.primary500,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
 
-                          // Spacer forces the button to the absolute bottom
                           const Spacer(),
 
-                          // Pinned Bottom Button
-                          Padding(
-                            padding: EdgeInsets.only(
-                                bottom: context.hp(3), top: context.hp(2)),
-                            child: Consumer<AuthProvider>(
-                              builder: (context, provider, _) => CustomButton(
-                                text: 'Create Account',
-                                isLoading: provider.isLoading,
-                                onPressed: _handleRegister,
-                              ),
+                          // Button — bottom pe, pehle jaisa padding
+                          Consumer<AuthProvider>(
+                            builder: (context, provider, _) => CustomButton(
+                              text: 'Create Account',
+                              isLoading: provider.isLoading,
+                              onPressed: _handleRegister,
                             ),
                           ),
+                          SizedBox(height: context.hp(3).clamp(20.0, 32.0)),
                         ],
                       ),
                     ),

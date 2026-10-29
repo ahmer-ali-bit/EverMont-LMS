@@ -1,5 +1,6 @@
 /// reset_password_screen.dart - Create new password after OTP
 /// Feature: Auth
+library;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

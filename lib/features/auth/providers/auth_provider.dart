@@ -1,5 +1,6 @@
 /// auth_provider.dart - Auth state + API calls
 /// Feature: Auth
+library;
 
 import 'package:flutter/material.dart';
 import '../models/user_model.dart';

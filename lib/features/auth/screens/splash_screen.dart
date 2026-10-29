@@ -1,5 +1,6 @@
-/// splash_screen.dart - Premium animated splash matching Figma
+/// splash_screen.dart - Animated Splash Screen (Crash-Free & Figma Matched)
 /// Feature: Auth
+library;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -35,14 +36,12 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 2400),
     );
 
-    // Background fades in first
     _bgFade = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.0, 0.45, curve: Curves.easeIn),
     );
 
-    // Logo scales up with slight bounce + fade
-    _logoScale = Tween<double>(begin: 0.72, end: 1.0).animate(
+    _logoScale = Tween<double>(begin: 0.75, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0.15, 0.65, curve: Curves.easeOutBack),
@@ -53,7 +52,6 @@ class _SplashScreenState extends State<SplashScreen>
       curve: const Interval(0.15, 0.55, curve: Curves.easeIn),
     );
 
-    // Tagline slides up gently
     _taglineSlide = Tween<Offset>(
       begin: const Offset(0, 0.35),
       end: Offset.zero,
@@ -68,7 +66,6 @@ class _SplashScreenState extends State<SplashScreen>
       curve: const Interval(0.45, 0.85, curve: Curves.easeIn),
     );
 
-    // Footer fades last
     _footerFade = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.7, 1.0, curve: Curves.easeIn),
@@ -89,12 +86,14 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final logoWidth = context.wp(72).clamp(200.0, 320.0);
+
     return Scaffold(
       backgroundColor: AppColors.primary900,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // ── Background (mountains) ──────────────────────────
+          // ── Background Image ──────────────────────────
           FadeTransition(
             opacity: _bgFade,
             child: Image.asset(
@@ -103,22 +102,12 @@ class _SplashScreenState extends State<SplashScreen>
               width: double.infinity,
               height: double.infinity,
               errorBuilder: (_, __, ___) => Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF0A0E24),
-                      Color(0xFF141A3A),
-                      Color(0xFF1A2444),
-                    ],
-                  ),
-                ),
+                color: AppColors.primary900,
               ),
             ),
           ),
 
-          // Soft dark overlay so logo stays crisp (like Figma)
+          // Dark Overlay
           FadeTransition(
             opacity: _bgFade,
             child: Container(
@@ -127,126 +116,103 @@ class _SplashScreenState extends State<SplashScreen>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.primary900.withValues(alpha: 0.55),
-                    AppColors.primary900.withValues(alpha: 0.15),
-                    AppColors.primary900.withValues(alpha: 0.45),
+                    AppColors.primary900.withValues(alpha: 0.60),
+                    AppColors.primary900.withValues(alpha: 0.10),
+                    AppColors.primary900.withValues(alpha: 0.50),
                   ],
                 ),
               ),
             ),
           ),
 
-          // ── Content ─────────────────────────────────────────
+          // ── Content Layer (SliverFillRemaining allows Spacer safely) ──
           SafeArea(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: context.wp(8)),
-              child: Column(
-                children: [
-                  // Push logo block to optical center (slightly above true center)
-                  const Spacer(flex: 5),
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.wp(6).clamp(16.0, 40.0),
+                    ),
+                    child: Column(
+                      children: [
+                        SizedBox(height: context.hp(10).clamp(30.0, 90.0)),
 
-                  // LOGO BLOCK
-                  FadeTransition(
-                    opacity: _logoFade,
-                    child: ScaleTransition(
-                      scale: _logoScale,
-                      child: Image.asset(
-                        'assets/images/splash logo.png',
-                        // Figma-matched size: prominent but not oversized
-                        width: context.responsive(
-                          mobile: context.wp(52),
-                          tablet: context.wp(36),
-                          desktop: context.wp(22),
+                        // LOGO (Upper Area)
+                        FadeTransition(
+                          opacity: _logoFade,
+                          child: ScaleTransition(
+                            scale: _logoScale,
+                            child: Image.asset(
+                              'assets/images/splash logo.png',
+                              width: logoWidth,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.landscape_rounded,
+                                size: logoWidth * 0.35,
+                                color: AppColors.textInverse,
+                              ),
+                            ),
+                          ),
                         ),
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => _FallbackLogo(context),
-                      ),
+
+                        SizedBox(height: context.hp(2.5).clamp(12.0, 28.0)),
+
+                        // TAGLINE
+                        FadeTransition(
+                          opacity: _taglineFade,
+                          child: SlideTransition(
+                            position: _taglineSlide,
+                            child: Text(
+                              'Where Ideas Reach New Heights.',
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.h2(
+                                context,
+                                color: AppColors.textInverse,
+                                fontWeight: FontWeight.w500,
+                              ).copyWith(
+                                fontSize: context.sp(19).clamp(16.0, 22.0),
+                                letterSpacing: 0.3,
+                                height: 1.3,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // Spacer safely pushes footer to bottom without infinite height error
+                        const Spacer(),
+
+                        // FOOTER (Glued to absolute bottom)
+                        FadeTransition(
+                          opacity: _footerFade,
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              bottom: context.hp(3.5).clamp(20.0, 40.0),
+                            ),
+                            child: Text(
+                              'Learning  •  Building  •  Growing',
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.bodyMedium(
+                                context,
+                                color: AppColors.primary300,
+                                fontWeight: FontWeight.w400,
+                              ).copyWith(
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-
-                  SizedBox(height: context.hp(2.8)),
-
-                  // TAGLINE
-                  FadeTransition(
-                    opacity: _taglineFade,
-                    child: SlideTransition(
-                      position: _taglineSlide,
-                      child: Text(
-                        'Where Ideas Reach New Heights.',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.bodyLarge(
-                          context,
-                          color: AppColors.textInverse.withValues(alpha: 0.92),
-                          fontWeight: FontWeight.w400,
-                        ).copyWith(
-                          letterSpacing: 0.2,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const Spacer(flex: 4),
-
-                  // FOOTER
-                  FadeTransition(
-                    opacity: _footerFade,
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: context.hp(3.5)),
-                      child: Text(
-                        'Learning  •  Building  •  Growing',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.bodySmall(
-                          context,
-                          color: AppColors.primary300,
-                          fontWeight: FontWeight.w400,
-                        ).copyWith(
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
       ),
-    );
-  }
-
-  /// Fallback if splash logo asset missing — matches Figma icon + wordmark
-  Widget _FallbackLogo(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Mountain peak icon
-        Icon(
-          Icons.landscape_rounded,
-          size: context.responsive(
-            mobile: context.wp(18),
-            tablet: context.wp(12),
-            desktop: context.wp(8),
-          ),
-          color: AppColors.textInverse,
-        ),
-        SizedBox(height: context.hp(1.2)),
-        Text(
-          'EVERMONT',
-          style: AppTextStyles.display(
-            context,
-            color: AppColors.textInverse,
-            fontWeight: FontWeight.w700,
-          ).copyWith(
-            letterSpacing: 3.5,
-            fontSize: context.responsive(
-              mobile: context.sp(28),
-              tablet: context.sp(32),
-              desktop: context.sp(36),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

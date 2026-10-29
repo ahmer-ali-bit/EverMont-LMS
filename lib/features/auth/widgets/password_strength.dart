@@ -1,5 +1,6 @@
 /// password_strength.dart - Visual password strength indicator
 /// Feature: Auth
+library;
 
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
